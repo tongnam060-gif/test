@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>可愛小熊顏色英文樂園 - Kids Color English Game</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Fredoka (圓潤童趣英文字體) 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           全域與童趣背景樣式 (針對 iPad 與 iOS Safari 最佳化)
+           ========================================== */
+        html, body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 55%, #BBF7D0 55%, #86EFAC 100%);
+            width: 100%;
+            height: 100dvh;
+            height: 100svh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: auto;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* iPad 安全區域邊距支援 (避開狀態列、多工列與 Home 指示條) */
+        .ipad-safe-container {
+            padding-top: max(12px, env(safe-area-inset-top));
+            padding-bottom: max(14px, env(safe-area-inset-bottom));
+            padding-left: max(16px, env(safe-area-inset-left));
+            padding-right: max(16px, env(safe-area-inset-right));
+        }
+
+        /* ==========================================
+           iPad 橫屏 (Landscape) 與直屏 (Portrait) 專屬排版切換
+           ========================================== */
+        @media (orientation: landscape) and (min-width: 768px) {
+            .ipad-stage {
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 1.75rem !important;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            .ipad-mascot-panel {
+                width: 34% !important;
+                max-width: 340px;
+                height: 100%;
+                justify-content: center !important;
+            }
+            .ipad-cards-panel {
+                width: 66% !important;
+                max-width: none !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 1.25rem !important;
+                height: min(68dvh, 420px);
+            }
+            .ipad-candy-card {
+                height: 100% !important;
+                min-height: 240px !important;
+                flex-direction: column !important;
+                padding: 1.25rem 0.75rem !important;
+            }
+        }
+
+        @media (orientation: portrait) and (min-width: 768px) {
+            .ipad-stage {
+                flex-direction: column !important;
+                justify-content: space-evenly !important;
+                gap: 1.25rem !important;
+            }
+            .ipad-cards-panel {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 1.25rem !important;
+                max-width: 92% !important;
+            }
+            .ipad-candy-card {
+                height: clamp(230px, 34dvh, 340px) !important;
+                flex-direction: column !important;
+            }
+        }
+
+        /* 雲朵緩慢飄動動畫 */
+        @keyframes float-cloud-slow {
+            0% { transform: translateX(-120px); }
+            100% { transform: translateX(calc(100vw + 120px)); }
+        }
+        @keyframes float-cloud-fast {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(calc(100vw + 150px)); }
+        }
+        .cloud-1 { animation: float-cloud-slow 38s linear infinite; }
+        .cloud-2 { animation: float-cloud-fast 28s linear infinite; animation-delay: -12s; }
+        .cloud-3 { animation: float-cloud-slow 45s linear infinite; animation-delay: -25s; }
+
+        /* 太陽微笑微旋轉 */
+        @keyframes sun-wobble {
+            0%, 100% { transform: rotate(-4deg) scale(1); }
+            50% { transform: rotate(4deg) scale(1.04); }
+        }
+        .sun-anim { animation: sun-wobble 5s ease-in-out infinite; }
+
+        /* 小花微風搖曳 */
+        @keyframes flower-sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .flower-anim { transform-origin: bottom center; animation: flower-sway 3.5s ease-in-out infinite; }
+
+        /* ==========================================
+           卡通小熊老師動畫狀態
+           ========================================== */
+        /* 說話時：嘴巴純粹自然開合 (無舌頭繪本風) + 耳朵晃動 */
+        @keyframes mouth-talk-open {
+            0%, 100% {
+                transform: scaleY(0.25) scaleX(1.1);
+                opacity: 0;
+            }
+            45%, 65% {
+                transform: scaleY(1.1) scaleX(0.95);
+                opacity: 1;
+            }
+        }
+        @keyframes mouth-talk-closed {
+            0%, 100% {
+                opacity: 1;
+            }
+            45%, 65% {
+                opacity: 0;
+            }
+        }
+        @keyframes ear-wiggle-left {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-10deg); }
+        }
+        @keyframes ear-wiggle-right {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(10deg); }
+        }
+        .bear-speaking .bear-mouth-open {
+            transform-origin: 100px 117px;
+            animation: mouth-talk-open 0.34s ease-in-out infinite;
+        }
+        .bear-speaking .bear-mouth-closed {
+            animation: mouth-talk-closed 0.34s ease-in-out infinite;
+        }
+        .bear-speaking .bear-ear-left {
+            transform-origin: 48px 46px;
+            animation: ear-wiggle-left 0.35s ease-in-out infinite;
+        }
+        .bear-speaking .bear-ear-right {
+            transform-origin: 152px 46px;
+            animation: ear-wiggle-right 0.35s ease-in-out infinite;
+        }
+
+        /* 喇叭聲波擴散 */
+        @keyframes speaker-ripple {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.8); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(251, 191, 36, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+        .speaker-active {
+            animation: speaker-ripple 0.9s infinite;
+        }
+
+        /* 答對時：小熊開心跳躍 */
+        @keyframes bear-happy-jump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-18px) scale(1.06); }
+            60% { transform: translateY(0) scale(0.96); }
+            80% { transform: translateY(-8px) scale(1.02); }
+        }
+        .bear-happy {
+            animation: bear-happy-jump 0.85s ease-in-out;
+        }
+
+        /* 答錯時：小熊歪頭好奇 */
+        @keyframes bear-curious-tilt {
+            0%, 100% { transform: rotate(0deg); }
+            35%, 75% { transform: rotate(-12deg); }
+        }
+        .bear-curious {
+            transform-origin: bottom center;
+            animation: bear-curious-tilt 1.1s ease-in-out;
+        }
+
+        /* ==========================================
+           糖果立體超大按鈕與卡片互動特效
+           ========================================== */
+        .candy-card {
+            border-radius: 34px;
+            min-height: 140px;
+            min-width: 140px;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+            box-shadow: 0 11px 0 rgba(0, 0, 0, 0.16), 0 16px 24px rgba(0, 0, 0, 0.12);
+            touch-action: manipulation;
+        }
+        .candy-card:active:not(:disabled),
+        .candy-card.is-pressed:not(:disabled) {
+            transform: translateY(8px) scale(0.96);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16), 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 點錯時溫柔左右搖晃 */
+        @keyframes gentle-wobble {
+            0%, 100% { transform: rotate(0deg) translateX(0); }
+            25% { transform: rotate(-4deg) translateX(-6px); }
+            50% { transform: rotate(4deg) translateX(6px); }
+            75% { transform: rotate(-2deg) translateX(-3px); }
+        }
+        .animate-wobble {
+            animation: gentle-wobble 0.5s ease-in-out;
+        }
+
+        /* 答對時超級彈跳 */
+        @keyframes super-bounce {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.12) rotate(2deg); }
+            70% { transform: scale(0.96) rotate(-1deg); }
+            100% { transform: scale(1.04) rotate(0deg); }
+        }
+        .animate-celebrate {
+            animation: super-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* 星星計數器跳動 */
+        @keyframes star-pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.45) rotate(18deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .star-earned {
+            animation: star-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="ipad-safe-container relative w-full h-dvh flex flex-col justify-between select-none">
+
+    <!-- ==========================================
+         背景可愛卡通自然場景 (純 SVG 裝飾，不干擾點擊)
+         ========================================== -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- 左上角微笑太陽 -->
+        <svg class="sun-anim absolute top-3 left-3 sm:top-5 sm:left-6 w-20 h-20 sm:w-28 sm:h-28" viewBox="0 0 120 120">
+            <g stroke="#FBBF24" stroke-width="6" stroke-linecap="round">
+                <line x1="60" y1="8" x2="60" y2="20" />
+                <line x1="60" y1="100" x2="60" y2="112" />
+                <line x1="8" y1="60" x2="20" y2="60" />
+                <line x1="100" y1="60" x2="112" y2="60" />
+                <line x1="23" y1="23" x2="32" y2="32" />
+                <line x1="88" y1="88" x2="97" y2="97" />
+                <line x1="97" y1="23" x2="88" y2="32" />
+                <line x1="32" y1="88" x2="23" y2="97" />
+            </g>
+            <circle cx="60" cy="60" r="34" fill="#FDE047" stroke="#F59E0B" stroke-width="4" />
+            <!-- 微笑臉蛋 -->
+            <circle cx="49" cy="54" r="3.5" fill="#78350F" />
+            <circle cx="71" cy="54" r="3.5" fill="#78350F" />
+            <ellipse cx="43" cy="62" rx="4.5" ry="2.5" fill="#FCA5A5" opacity="0.8" />
+            <ellipse cx="77" cy="62" rx="4.5" ry="2.5" fill="#FCA5A5" opacity="0.8" />
+            <path d="M51 64 Q60 73 69 64" fill="none" stroke="#78350F" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+
+        <!-- 飄動白雲 1 -->
+        <svg class="cloud-1 absolute top-10 w-28 sm:w-36 opacity-90" viewBox="0 0 140 70">
+            <path d="M30 55 H110 A20 20 0 0 0 110 15 A26 26 0 0 0 62 12 A22 22 0 0 0 30 55 Z" fill="#FFFFFF" />
+        </svg>
+
+        <!-- 飄動白雲 2 -->
+        <svg class="cloud-2 absolute top-24 w-24 sm:w-32 opacity-85" viewBox="0 0 140 70">
+            <path d="M30 55 H110 A20 20 0 0 0 110 15 A26 26 0 0 0 62 12 A22 22 0 0 0 30 55 Z" fill="#FFFFFF" />
+        </svg>
+
+        <!-- 飄動白雲 3 -->
+        <svg class="cloud-3 absolute top-6 w-20 sm:w-28 opacity-80" viewBox="0 0 140 70">
+            <path d="M30 55 H110 A20 20 0 0 0 110 15 A26 26 0 0 0 62 12 A22 22 0 0 0 30 55 Z" fill="#FFFFFF" />
+        </svg>
+
+        <!-- 草地山丘弧線 -->
+        <svg class="absolute bottom-0 left-0 w-full h-36 sm:h-48" preserveAspectRatio="none" viewBox="0 0 1440 200">
+            <path d="M0,60 Q360,0 720,50 T1440,30 L1440,200 L0,200 Z" fill="#4ADE80" opacity="0.65" />
+            <path d="M0,90 Q480,140 960,80 T1440,100 L1440,200 L0,200 Z" fill="#22C55E" opacity="0.45" />
+        </svg>
+
+        <!-- 底部可愛搖曳小花朵 -->
+        <svg class="flower-anim absolute bottom-2 left-4 sm:left-12 w-12 h-14 sm:w-16 sm:h-20" viewBox="0 0 60 80">
+            <path d="M30 80 Q28 55 30 35" stroke="#15803D" stroke-width="4" fill="none" stroke-linecap="round" />
+            <ellipse cx="22" cy="58" rx="8" ry="4" transform="rotate(-25 22 58)" fill="#22C55E" />
+            <circle cx="30" cy="20" r="8" fill="#F472B6" />
+            <circle cx="42" cy="28" r="8" fill="#F472B6" />
+            <circle cx="38" cy="40" r="8" fill="#F472B6" />
+            <circle cx="22" cy="40" r="8" fill="#F472B6" />
+            <circle cx="18" cy="28" r="8" fill="#F472B6" />
+            <circle cx="30" cy="30" r="8" fill="#FDE047" />
+        </svg>
+
+        <svg class="flower-anim absolute bottom-2 right-4 sm:right-14 w-12 h-14 sm:w-16 sm:h-20" style="animation-delay: -1.5s;" viewBox="0 0 60 80">
+            <path d="M30 80 Q32 55 30 35" stroke="#15803D" stroke-width="4" fill="none" stroke-linecap="round" />
+            <ellipse cx="38" cy="58" rx="8" ry="4" transform="rotate(25 38 58)" fill="#22C55E" />
+            <circle cx="30" cy="20" r="8" fill="#FB923C" />
+            <circle cx="42" cy="28" r="8" fill="#FB923C" />
+            <circle cx="38" cy="40" r="8" fill="#FB923C" />
+            <circle cx="22" cy="40" r="8" fill="#FB923C" />
+            <circle cx="18" cy="28" r="8" fill="#FB923C" />
+            <circle cx="30" cy="30" r="8" fill="#FEF08A" />
+        </svg>
+    </div>
+
+    <!-- 全螢幕彩帶粒子畫布 (答對時慶祝用) -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+    <!-- ==========================================
+         頂部工具列：金星星收集計數器 & 家長極簡圖示開關
+         ========================================== -->
+    <header class="relative z-20 w-full max-w-6xl mx-auto px-2 sm:px-4 pt-1 sm:pt-2 flex items-center justify-between flex-shrink-0">
+        <!-- 星星獎勵計數器 (無扣分、純正向累積) -->
+        <div id="star-badge" class="bg-white/95 backdrop-blur-sm border-4 border-amber-300 rounded-full px-4 py-1.5 sm:px-6 sm:py-2 shadow-lg flex items-center gap-2.5">
+            <svg id="header-star-icon" class="w-8 h-8 sm:w-10 sm:h-10 text-amber-400 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+            <span id="star-count" class="text-2xl sm:text-3xl font-black text-amber-600 tracking-wide">0</span>
+        </div>
+
+        <!-- 家長控制小按鈕區 (圖示化設計：切換圖案提示 / 重新開始) -->
+        <div class="flex items-center gap-2.5 sm:gap-3.5">
+            <!-- 圖案提示開/關切換按鈕 -->
+            <button id="toggle-icon-btn" onclick="toggleIconHint()" aria-label="切換圖案提示" title="切換圖案提示 / 純色模式"
+                class="bg-white/95 hover:bg-white border-4 border-sky-200 rounded-full px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-md active:scale-95 transition-all flex items-center gap-2 text-sky-700 font-bold text-sm sm:text-base min-h-[52px]">
+                <span id="mode-icon-emoji" class="text-xl sm:text-2xl">🍎</span>
+                <span id="mode-icon-text" class="hidden sm:inline pr-1">圖案提示</span>
+            </button>
+
+            <!-- 重新開始按鈕 -->
+            <button onclick="resetGame()" aria-label="重新開始" title="重新開始"
+                class="bg-white/95 hover:bg-white border-4 border-rose-200 rounded-full p-2.5 sm:p-3 shadow-md active:scale-95 transition-all text-rose-500 min-w-[52px] min-h-[52px] flex items-center justify-center">
+                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         中央主遊戲舞台：可愛小熊老師 + 三張超大糖果色塊卡片 (支援 iPad 橫屏/直屏自適應)
+         ========================================== -->
+    <main class="ipad-stage relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 py-2 flex flex-col items-center justify-evenly overflow-hidden">
+        
+        <!-- 可愛小熊老師與大喇叭發音按鈕區 -->
+        <div class="ipad-mascot-panel flex flex-col items-center justify-center flex-shrink-0">
+            <button id="bear-speaker-btn" onclick="repeatPrompt()" aria-label="聽小熊老師發音"
+                class="group relative flex flex-col items-center focus:outline-none cursor-pointer transition-transform active:scale-95 min-w-[140px] min-h-[140px] p-2">
+                
+                <!-- 對話氣泡：顯示目標英文單字大字體，方便幼兒認字 (喇叭觸控熱區 >= 88px) -->
+                <div id="speech-bubble" class="mb-2 bg-white border-4 border-amber-300 rounded-full px-5 py-2 sm:px-7 sm:py-2.5 shadow-xl flex items-center gap-3.5 min-h-[88px]">
+                    <span id="speaker-badge" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-400 text-white flex items-center justify-center shadow-inner flex-shrink-0">
+                        <svg class="w-8 h-8 sm:w-9 sm:h-9" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14" />
+                        </svg>
+                    </span>
+                    <span id="target-word-display" class="text-3xl sm:text-5xl font-black tracking-wide text-slate-800 pr-2">
+                        Red
+                    </span>
+                </div>
+
+                <!-- 可愛卡通小熊老師 SVG -->
+                <div id="bear-character" class="w-32 h-28 sm:w-44 sm:h-40 md:w-48 md:h-44 drop-shadow-xl">
+                    <svg viewBox="0 0 200 175" class="w-full h-full overflow-visible">
+                        <!-- 左耳朵 -->
+                        <g class="bear-ear-left">
+                            <circle cx="48" cy="46" r="26" fill="#92400E" stroke="#78350F" stroke-width="4" />
+                            <circle cx="48" cy="46" r="14" fill="#FDE68A" />
+                        </g>
+                        <!-- 右耳朵 -->
+                        <g class="bear-ear-right">
+                            <circle cx="152" cy="46" r="26" fill="#92400E" stroke="#78350F" stroke-width="4" />
+                            <circle cx="152" cy="46" r="14" fill="#FDE68A" />
+                        </g>
+                        <!-- 身體與小領結 -->
+                        <path d="M52 170 C52 132 148 132 148 170 Z" fill="#B45309" stroke="#78350F" stroke-width="4" />
+                        <path d="M78 170 C78 145 122 145 122 170 Z" fill="#FDE68A" />
+                        <!-- 紅色可愛小領結 -->
+                        <polygon points="100,146 82,136 82,156" fill="#EF4444" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round" />
+                        <polygon points="100,146 118,136 118,156" fill="#EF4444" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round" />
+                        <circle cx="100" cy="146" r="6" fill="#FACC15" stroke="#B91C1C" stroke-width="2" />
+
+                        <!-- 圓滾滾小熊頭 -->
+                        <ellipse cx="100" cy="92" rx="64" ry="56" fill="#B45309" stroke="#78350F" stroke-width="4" />
+                        
+                        <!-- 淺色吻部 -->
+                        <ellipse cx="100" cy="108" rx="30" ry="23" fill="#FEF3C7" />
+                        
+                        <!-- 水汪汪大眼睛 -->
+                        <g id="bear-eyes-normal">
+                            <circle cx="74" cy="82" r="8" fill="#1E293B" />
+                            <circle cx="71.5" cy="79.5" r="3" fill="#FFFFFF" />
+                            <circle cx="126" cy="82" r="8" fill="#1E293B" />
+                            <circle cx="123.5" cy="79.5" r="3" fill="#FFFFFF" />
+                        </g>
+                        <!-- 答對時的開心彎彎笑眼 (預設隱藏) -->
+                        <g id="bear-eyes-happy" class="hidden">
+                            <path d="M64 84 Q74 72 84 84" fill="none" stroke="#1E293B" stroke-width="5" stroke-linecap="round" />
+                            <path d="M116 84 Q126 72 136 84" fill="none" stroke="#1E293B" stroke-width="5" stroke-linecap="round" />
+                        </g>
+
+                        <!-- 粉紅腮紅 -->
+                        <ellipse cx="58" cy="98" rx="10" ry="6" fill="#FCA5A5" opacity="0.85" />
+                        <ellipse cx="142" cy="98" rx="10" ry="6" fill="#FCA5A5" opacity="0.85" />
+
+                        <!-- 巧克力色小鼻子 -->
+                        <ellipse cx="100" cy="98" rx="10" ry="7" fill="#451A03" />
+                        <ellipse cx="97" cy="96" rx="3.5" ry="2" fill="#FFFFFF" opacity="0.7" />
+
+                        <!-- 閉口狀態：經典可愛繪本風小熊 W 型微笑線條 -->
+                        <g id="bear-mouth-closed" class="bear-mouth-closed">
+                            <line x1="100" y1="105" x2="100" y2="115" stroke="#4E342E" stroke-width="3.5" stroke-linecap="round" />
+                            <path d="M 88 113 Q 94 120 100 115 Q 106 120 112 113" fill="none" stroke="#4E342E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                        
+                        <!-- 開口說話狀態：純深棕色小巧圓潤開合口 (無舌頭設計) -->
+                        <g id="bear-mouth-open" class="bear-mouth-open" style="opacity: 0;">
+                            <line x1="100" y1="105" x2="100" y2="110" stroke="#4E342E" stroke-width="3.5" stroke-linecap="round" />
+                            <ellipse cx="100" cy="117" rx="6.5" ry="7.5" fill="#5D4037" stroke="#4E342E" stroke-width="2.5" />
+                        </g>
+                    </svg>
+                </div>
+            </button>
+        </div>
+
+        <!-- 3 個超大卡通糖果色塊卡片網格 (iPad 橫屏自動並排佔據右側 66% 空間，直屏自動全寬三欄) -->
+        <div id="cards-container" class="ipad-cards-panel w-full grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 px-1 sm:px-2 max-w-4xl">
+            <!-- 由 JavaScript 動態生成 3 張超大卡片 -->
+        </div>
+
+    </main>
+
+    <!-- ==========================================
+         首次啟動歡迎畫面 (超大 PLAY 糖果按鈕，解鎖 iPad Safari 音訊與語音合成)
+         ========================================== -->
+    <div id="welcome-screen" class="ipad-safe-container fixed inset-0 z-50 bg-sky-200/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+        <!-- 可愛小熊與彩虹標題插畫 -->
+        <div class="mb-6 animate-bounce">
+            <div class="w-40 h-40 sm:w-48 sm:h-48 bg-white rounded-full border-8 border-amber-300 shadow-2xl flex items-center justify-center mx-auto">
+                <span class="text-8xl sm:text-9xl">🧸</span>
+            </div>
+        </div>
+
+        <h1 class="text-5xl sm:text-7xl font-black text-slate-800 tracking-wide mb-2 drop-shadow-sm">
+            Colors!
+        </h1>
+        <p class="text-2xl sm:text-3xl font-bold text-sky-800 mb-10">
+            小熊顏色英文樂園 🎨
+        </p>
+
+        <!-- 超大圓潤糖果 PLAY 按鈕 -->
+        <button onclick="startGame()"
+            class="candy-card bg-gradient-to-b from-amber-300 via-amber-400 to-orange-400 border-8 border-white px-12 py-6 sm:px-16 sm:py-8 text-white flex items-center gap-5 cursor-pointer">
+            <svg class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.14v14l11-7-11-7z" stroke="white" stroke-width="2" stroke-linejoin="round" />
+            </svg>
+            <div class="text-left">
+                <div class="text-4xl sm:text-5xl font-black tracking-wider drop-shadow">PLAY</div>
+                <div class="text-xl sm:text-2xl font-bold text-amber-950/80">開始玩吧！Tap to Play</div>
+            </div>
+        </button>
+    </div>
+
+    <script>
+        // ==========================================
+        // 0. 防止 iPad Safari 雙指縮放、雙擊縮放與頁面拖曳捲動
+        // ==========================================
+        document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+        document.addEventListener('touchmove', (e) => {
+            if (e.scale !== 1) e.preventDefault();
+        }, { passive: false });
+
+        // ==========================================
+        // 1. 專為3歲幼兒精選的10種基本顏色與可愛SVG插畫資料庫
+        // ==========================================
+        const TODDLER_COLORS = [
+            {
+                id: 'red',
+                en: 'Red',
+                bgHex: '#EF4444',
+                borderHex: '#FEE2E2',
+                textLight: true,
+                // 可愛紅蘋果 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <path d="M60 28 Q64 12 76 10" stroke="#78350F" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    <path d="M62 24 Q78 14 86 24 Q76 32 62 24 Z" fill="#22C55E" stroke="#15803D" stroke-width="2.5"/>
+                    <path d="M60 34 C35 26 20 50 24 76 C28 98 48 106 60 100 C72 106 92 98 96 76 C100 50 85 26 60 34 Z" fill="#DC2626" stroke="#FFFFFF" stroke-width="4"/>
+                    <ellipse cx="42" cy="54" rx="6" ry="11" transform="rotate(-20 42 54)" fill="#FCA5A5" opacity="0.85"/>
+                    <circle cx="50" cy="68" r="3.5" fill="#450A0A"/>
+                    <circle cx="70" cy="68" r="3.5" fill="#450A0A"/>
+                    <path d="M55 76 Q60 82 65 76" stroke="#450A0A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'blue',
+                en: 'Blue',
+                bgHex: '#3B82F6',
+                borderHex: '#DBEAFE',
+                textLight: true,
+                // 可愛藍鯨魚 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <path d="M56 32 Q50 16 42 20 M62 32 Q68 16 76 20" stroke="#E0F2FE" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                    <path d="M22 68 C22 44 46 34 72 38 C90 40 96 54 96 68 L108 54 L106 76 L108 92 L92 80 C82 92 40 94 22 68 Z" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M24 68 C40 78 72 78 88 70 C80 86 42 88 24 68 Z" fill="#BFDBFE"/>
+                    <circle cx="42" cy="56" r="4" fill="#FFFFFF"/>
+                    <circle cx="41" cy="56" r="2" fill="#0F172A"/>
+                    <path d="M48 64 Q54 70 60 64" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'yellow',
+                en: 'Yellow',
+                bgHex: '#FACC15',
+                borderHex: '#FEF9C3',
+                textLight: false,
+                // 可愛黃小鴨 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <path d="M30 74 C24 58 44 54 58 58 C68 60 92 54 96 72 C100 90 80 100 58 100 C36 100 32 86 30 74 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="4"/>
+                    <circle cx="46" cy="42" r="20" fill="#FEF08A" stroke="#CA8A04" stroke-width="4"/>
+                    <path d="M18 44 L30 40 L30 50 L18 47 Z" fill="#F97316" stroke="#C2410C" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="40" cy="38" r="3.5" fill="#1E293B"/>
+                    <circle cx="39" cy="37" r="1.2" fill="#FFFFFF"/>
+                    <path d="M56 72 Q70 66 78 76 Q66 86 56 72 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/>
+                </svg>`
+            },
+            {
+                id: 'green',
+                en: 'Green',
+                bgHex: '#22C55E',
+                borderHex: '#DCFCE7',
+                textLight: true,
+                // 可愛綠青蛙 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <circle cx="42" cy="36" r="14" fill="#16A34A" stroke="#FFFFFF" stroke-width="4"/>
+                    <circle cx="78" cy="36" r="14" fill="#16A34A" stroke="#FFFFFF" stroke-width="4"/>
+                    <circle cx="42" cy="36" r="8" fill="#FFFFFF"/>
+                    <circle cx="78" cy="36" r="8" fill="#FFFFFF"/>
+                    <circle cx="43" cy="36" r="4" fill="#0F172A"/>
+                    <circle cx="77" cy="36" r="4" fill="#0F172A"/>
+                    <ellipse cx="60" cy="68" rx="38" ry="28" fill="#16A34A" stroke="#FFFFFF" stroke-width="4"/>
+                    <ellipse cx="36" cy="68" rx="6" ry="4" fill="#FCA5A5"/>
+                    <ellipse cx="84" cy="68" rx="6" ry="4" fill="#FCA5A5"/>
+                    <path d="M44 72 Q60 86 76 72" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'orange',
+                en: 'Orange',
+                bgHex: '#F97316',
+                borderHex: '#FFEDD5',
+                textLight: true,
+                // 可愛大橘子 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <rect x="57" y="16" width="6" height="14" rx="3" fill="#78350F"/>
+                    <path d="M62 22 Q80 12 88 24 Q74 32 62 22 Z" fill="#22C55E" stroke="#FFFFFF" stroke-width="2.5"/>
+                    <circle cx="60" cy="66" r="36" fill="#EA580C" stroke="#FFFFFF" stroke-width="4"/>
+                    <circle cx="44" cy="52" r="2.5" fill="#FED7AA"/>
+                    <circle cx="38" cy="62" r="2" fill="#FED7AA"/>
+                    <circle cx="48" cy="44" r="2" fill="#FED7AA"/>
+                    <circle cx="50" cy="66" r="3.5" fill="#FFFFFF"/>
+                    <circle cx="70" cy="66" r="3.5" fill="#FFFFFF"/>
+                    <path d="M53 75 Q60 82 67 75" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'purple',
+                en: 'Purple',
+                bgHex: '#A855F7',
+                borderHex: '#F3E8FF',
+                textLight: true,
+                // 可愛紫葡萄 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <path d="M60 28 Q62 14 72 12" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <path d="M60 24 Q42 14 36 24 Q46 32 60 24 Z" fill="#22C55E" stroke="#FFFFFF" stroke-width="2"/>
+                    <circle cx="44" cy="46" r="14" fill="#7E22CE" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="60" cy="46" r="14" fill="#9333EA" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="76" cy="46" r="14" fill="#7E22CE" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="51" cy="66" r="14" fill="#9333EA" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="69" cy="66" r="14" fill="#7E22CE" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="60" cy="86" r="14" fill="#9333EA" stroke="#FFFFFF" stroke-width="3"/>
+                    <circle cx="56" cy="84" r="2.2" fill="#FFFFFF"/>
+                    <circle cx="64" cy="84" r="2.2" fill="#FFFFFF"/>
+                    <path d="M56 89 Q60 93 64 89" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'pink',
+                en: 'Pink',
+                bgHex: '#EC4899',
+                borderHex: '#FCE7F3',
+                textLight: true,
+                // 可愛粉紅小豬 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <path d="M30 42 L22 22 L44 30 Z" fill="#F472B6" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M90 42 L98 22 L76 30 Z" fill="#F472B6" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                    <circle cx="60" cy="64" r="36" fill="#F472B6" stroke="#FFFFFF" stroke-width="4"/>
+                    <ellipse cx="60" cy="70" rx="16" ry="12" fill="#FBCFE8" stroke="#DB2777" stroke-width="2.5"/>
+                    <circle cx="54" cy="70" r="3" fill="#9D174D"/>
+                    <circle cx="66" cy="70" r="3" fill="#9D174D"/>
+                    <circle cx="44" cy="54" r="3.5" fill="#1E293B"/>
+                    <circle cx="76" cy="54" r="3.5" fill="#1E293B"/>
+                    <path d="M53 87 Q60 92 67 87" stroke="#9D174D" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'brown',
+                en: 'Brown',
+                bgHex: '#92400E',
+                borderHex: '#FEF3C7',
+                textLight: true,
+                // 可愛棕小熊 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <circle cx="32" cy="34" r="14" fill="#78350F" stroke="#FFFFFF" stroke-width="3.5"/>
+                    <circle cx="88" cy="34" r="14" fill="#78350F" stroke="#FFFFFF" stroke-width="3.5"/>
+                    <circle cx="60" cy="64" r="36" fill="#78350F" stroke="#FFFFFF" stroke-width="4"/>
+                    <ellipse cx="60" cy="72" rx="17" ry="13" fill="#FDE68A"/>
+                    <ellipse cx="60" cy="66" rx="6" ry="4" fill="#451A03"/>
+                    <circle cx="45" cy="54" r="3.5" fill="#FFFFFF"/>
+                    <circle cx="75" cy="54" r="3.5" fill="#FFFFFF"/>
+                    <path d="M53 76 Q60 82 67 76" stroke="#451A03" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'black',
+                en: 'Black',
+                bgHex: '#1E293B',
+                borderHex: '#E2E8F0',
+                textLight: true,
+                // 可愛黑小貓 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <path d="M28 50 L24 20 L50 34 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M92 50 L96 20 L70 34 Z" fill="#0F172A" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+                    <ellipse cx="60" cy="66" rx="36" ry="32" fill="#0F172A" stroke="#FFFFFF" stroke-width="4"/>
+                    <circle cx="45" cy="60" r="6" fill="#FACC15"/>
+                    <circle cx="75" cy="60" r="6" fill="#FACC15"/>
+                    <circle cx="45" cy="60" r="2.8" fill="#0F172A"/>
+                    <circle cx="75" cy="60" r="2.8" fill="#0F172A"/>
+                    <polygon points="60,68 55,63 65,63" fill="#F472B6"/>
+                    <path d="M52 74 Q60 80 68 74" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M18 66 L34 68 M18 74 L34 73 M102 66 L86 68 M102 74 L86 73" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: 'white',
+                en: 'White',
+                bgHex: '#FFFFFF',
+                borderHex: '#CBD5E1',
+                textLight: false,
+                // 可愛白綿羊 SVG
+                svg: `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                    <circle cx="42" cy="36" r="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <circle cx="60" cy="32" r="18" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <circle cx="78" cy="36" r="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <circle cx="34" cy="58" r="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <circle cx="86" cy="58" r="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <circle cx="42" cy="80" r="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <circle cx="78" cy="80" r="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="3.5"/>
+                    <ellipse cx="60" cy="64" rx="22" ry="20" fill="#FED7AA" stroke="#94A3B8" stroke-width="3"/>
+                    <circle cx="52" cy="60" r="3" fill="#1E293B"/>
+                    <circle cx="68" cy="60" r="3" fill="#1E293B"/>
+                    <path d="M54 70 Q60 75 66 70" stroke="#78350F" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
+
+        // ==========================================
+        // 2. 全域遊戲狀態管理
+        // ==========================================
+        const state = {
+            stars: 0,
+            showIcons: true,
+            targetColor: null,
+            lastColorId: null,
+            options: [],
+            isLocked: false,
+            nextTimer: null
+        };
+
+        // ==========================================
+        // 3. Web Audio API 柔和互動音效引擎 (iPadOS 雙重解鎖)
+        // ==========================================
+        let audioCtx = null;
+
+        function ensureAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                // 播放極短靜音緩衝解鎖 iPad Safari 音訊硬體
+                if (audioCtx) {
+                    const buffer = audioCtx.createBuffer(1, 1, 22050);
+                    const source = audioCtx.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(audioCtx.destination);
+                    source.start(0);
+                }
+            } catch (e) {
+                console.warn('Web Audio init skipped:', e);
+            }
+        }
+
+        // 答對時的歡快上揚叮咚和弦音效
+        function playCelebrationChime() {
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.08 + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.42);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + idx * 0.08);
+                osc.stop(now + idx * 0.08 + 0.45);
+            });
+        }
+
+        // 點錯時的溫柔水滴氣泡音 (無刺耳錯誤聲)
+        function playGentleBubble() {
+            ensureAudio();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.16);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+        }
+
+        // ==========================================
+        // 4. Web Speech API 親切幼兒導師語音系統 (iOS Safari 強化版)
+        // ==========================================
+        let selectedVoice = null;
+        let speechWatchdog = null;
+
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                // 優先挑選 iPadOS / macOS 上最自然清晰的英文女聲 (Samantha / Enhanced / Google US English)
+                selectedVoice =
+                    voices.find(v => v.lang === 'en-US' && (v.name.includes('Samantha') || v.name.includes('Enhanced') || v.name.includes('Premium'))) ||
+                    voices.find(v => v.name.includes('Google US English')) ||
+                    voices.find(v => v.lang === 'en-US') ||
+                    voices.find(v => v.lang.startsWith('en'));
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            initVoices();
+            window.speechSynthesis.onvoiceschanged = initVoices;
+        }
+
+        // 在 iPad Safari 首次點擊時解鎖 speechSynthesis 引擎
+        function unlockSpeechSynthesis() {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const primer = new SpeechSynthesisUtterance(' ');
+                primer.volume = 0.01;
+                primer.rate = 1.2;
+                window.speechSynthesis.speak(primer);
+            } catch (e) {
+                console.warn('Speech unlock skipped:', e);
+            }
+        }
+
+        // 讓小熊老師開口說話 (帶嘴巴張合與喇叭波紋動畫 + iOS 防卡死機制)
+        function bearSpeak(text, onEndCallback = null) {
+            const bearEl = document.getElementById('bear-character');
+            const speakerBadge = document.getElementById('speaker-badge');
+
+            if (speechWatchdog) {
+                clearTimeout(speechWatchdog);
+                speechWatchdog = null;
+            }
+
+            if (!('speechSynthesis' in window)) {
+                if (onEndCallback) setTimeout(onEndCallback, 800);
+                return;
+            }
+
+            // iOS Safari 連續發音前需先 cancel 並確保狀態恢復
+            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+
+            if (!selectedVoice) {
+                initVoices();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.82;  // 慢速清晰，適合3歲幼兒聽辨
+            utterance.pitch = 1.15; // 親切溫暖的上揚音調
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+
+            let finished = false;
+            const cleanupAnim = () => {
+                if (finished) return;
+                finished = true;
+                if (speechWatchdog) {
+                    clearTimeout(speechWatchdog);
+                    speechWatchdog = null;
+                }
+                bearEl.classList.remove('bear-speaking');
+                speakerBadge.classList.remove('speaker-active');
+                if (onEndCallback) onEndCallback();
+            };
+
+            utterance.onstart = () => {
+                bearEl.classList.add('bear-speaking');
+                speakerBadge.classList.add('speaker-active');
+            };
+
+            utterance.onend = cleanupAnim;
+            utterance.onerror = cleanupAnim;
+
+            // iOS Safari 偶發 onend 未觸發的安全保險計時器
+            speechWatchdog = setTimeout(cleanupAnim, Math.max(2200, text.length * 140));
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 念出題目引導語
+        function speakPrompt(isFirstTime = false) {
+            if (!state.targetColor) return;
+            const word = state.targetColor.en;
+            const phrase = isFirstTime ? `Find the color... ${word}!` : `${word}!`;
+            bearSpeak(phrase);
+        }
+
+        function repeatPrompt() {
+            if (state.isLocked) return;
+            speakPrompt(false);
+        }
+
+        // ==========================================
+        // 5. 全螢幕彩帶與愛心/星星慶祝粒子動畫 (Canvas)
+        // ==========================================
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let particles = [];
+        let animFrameId = null;
+
+        function resizeCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            const colors = ['#EF4444', '#FACC15', '#22C55E', '#3B82F6', '#F472B6', '#A855F7', '#FB923C'];
+            const shapes = ['circle', 'star', 'rect'];
+            particles = [];
+
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 120,
+                    size: 10 + Math.random() * 10,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    shape: shapes[Math.floor(Math.random() * shapes.length)],
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: 3 + Math.random() * 5,
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10
+                });
+            }
+
+            if (!animFrameId) {
+                animateConfetti();
+            }
+        }
+
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            let step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.vRot;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.shape === 'star') {
+                    drawStar(0, 0, 5, p.size * 0.7, p.size * 0.35);
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+                }
+
+                ctx.restore();
+            });
+
+            particles = particles.filter(p => p.y < confettiCanvas.height + 40);
+
+            if (particles.length > 0) {
+                animFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animFrameId = null;
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // ==========================================
+        // 6. 核心遊戲流程與互動邏輯
+        // ==========================================
+
+        function startGame() {
+            ensureAudio();
+            unlockSpeechSynthesis();
+            document.getElementById('welcome-screen').classList.add('hidden');
+            nextQuestion();
+        }
+
+        function resetGame() {
+            if (state.nextTimer) {
+                clearTimeout(state.nextTimer);
+                state.nextTimer = null;
+            }
+            state.stars = 0;
+            document.getElementById('star-count').textContent = '0';
+            nextQuestion();
+        }
+
+        // 家長開關：切換「圖案提示」與「純色挑戰」
+        function toggleIconHint() {
+            state.showIcons = !state.showIcons;
+            const emojiEl = document.getElementById('mode-icon-emoji');
+            const textEl = document.getElementById('mode-icon-text');
+
+            if (state.showIcons) {
+                emojiEl.textContent = '🍎';
+                textEl.textContent = '圖案提示';
+            } else {
+                emojiEl.textContent = '🎨';
+                textEl.textContent = '純色模式';
+            }
+
+            renderCards();
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // 產生新題目 (每次精選 3 個超大選項)
+        function nextQuestion() {
+            if (state.nextTimer) {
+                clearTimeout(state.nextTimer);
+                state.nextTimer = null;
+            }
+
+            state.isLocked = false;
+            resetBearExpression();
+
+            // 挑選不與上一題重複的目標顏色
+            const pool = TODDLER_COLORS.filter(c => c.id !== state.lastColorId);
+            const target = pool[Math.floor(Math.random() * pool.length)];
+            state.targetColor = target;
+            state.lastColorId = target.id;
+
+            // 挑選 2 個其他顏色作為干擾項，組成三選一
+            const others = shuffle(TODDLER_COLORS.filter(c => c.id !== target.id)).slice(0, 2);
+            state.options = shuffle([target, ...others]);
+
+            // 更新頂部大字體單字顯示
+            const targetWordEl = document.getElementById('target-word-display');
+            if (targetWordEl) {
+                targetWordEl.textContent = target.en;
+            }
+
+            // 渲染三張糖果卡片並自動朗讀題目
+            renderCards();
+            speakPrompt(true);
+        }
+
+        // 渲染 3 張超大糖果卡片 (支援 iPad 橫屏/直屏自適應與零延遲觸控)
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            state.options.forEach(colorObj => {
+                const card = document.createElement('button');
+                card.id = `card-${colorObj.id}`;
+                card.type = 'button';
+
+                // 觸控視覺按壓回饋 + 防連點觸發
+                card.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    card.classList.add('is-pressed');
+                    handleCardTap(colorObj, card);
+                });
+                card.addEventListener('pointerup', () => card.classList.remove('is-pressed'));
+                card.addEventListener('pointercancel', () => card.classList.remove('is-pressed'));
+                card.addEventListener('pointerleave', () => card.classList.remove('is-pressed'));
+
+                card.style.backgroundColor = colorObj.bgHex;
+                card.style.borderColor = colorObj.borderHex;
+
+                const textColor = colorObj.textLight ? 'text-white' : 'text-slate-800';
+                const textShadow = colorObj.textLight ? 'drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]' : '';
+
+                card.className = `candy-card ipad-candy-card relative w-full h-36 sm:h-64 md:h-72 border-8 flex sm:flex-col items-center justify-center gap-4 sm:gap-3 px-6 py-4 cursor-pointer focus:outline-none ${textColor}`;
+
+                if (state.showIcons) {
+                    // 圖案提示模式：僅顯示超大可愛插畫（隱藏選項英文文字）
+                    card.innerHTML = `
+                        <div class="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 flex-shrink-0 pointer-events-none">
+                            ${colorObj.svg}
+                        </div>
+                        <div id="badge-${colorObj.id}" class="absolute top-3 right-3 hidden"></div>
+                    `;
+                } else {
+                    // 純色模式：僅顯示純色大色塊（隱藏選項英文文字）
+                    card.innerHTML = `
+                        <div id="badge-${colorObj.id}" class="absolute top-3 right-3 hidden"></div>
+                    `;
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        // 小熊老師表情切換輔助函式
+        function setBearHappy() {
+            const bear = document.getElementById('bear-character');
+            bear.classList.remove('bear-curious');
+            bear.classList.add('bear-happy');
+            document.getElementById('bear-eyes-normal').classList.add('hidden');
+            document.getElementById('bear-eyes-happy').classList.remove('hidden');
+        }
+
+        function setBearCurious() {
+            const bear = document.getElementById('bear-character');
+            bear.classList.remove('bear-curious', 'bear-happy');
+            void bear.offsetWidth;
+            bear.classList.add('bear-curious');
+        }
+
+        function resetBearExpression() {
+            const bear = document.getElementById('bear-character');
+            bear.classList.remove('bear-curious', 'bear-happy');
+            document.getElementById('bear-eyes-normal').classList.remove('hidden');
+            document.getElementById('bear-eyes-happy').classList.add('hidden');
+        }
+
+        // 處理幼兒點擊卡片
+        function handleCardTap(selectedColor, cardEl) {
+            if (state.isLocked) return;
+
+            if (selectedColor.id === state.targetColor.id) {
+                // ==========================================
+                // 點對了！給予最熱情的正向鼓勵
+                // ==========================================
+                state.isLocked = true;
+                state.stars += 1;
+
+                // 更新金星星計數器與跳動動畫
+                const starCountEl = document.getElementById('star-count');
+                const starIconEl = document.getElementById('header-star-icon');
+                starCountEl.textContent = state.stars;
+                starIconEl.classList.remove('star-earned');
+                void starIconEl.offsetWidth;
+                starIconEl.classList.add('star-earned');
+
+                // 播放歡快和弦音效 + 灑彩帶 + 小熊開心跳躍
+                playCelebrationChime();
+                launchConfetti();
+                setBearHappy();
+
+                // 卡片慶祝彈跳與愛心/星星標章
+                cardEl.classList.add('animate-celebrate', 'ring-8', 'ring-amber-300');
+                const badgeEl = document.getElementById(`badge-${selectedColor.id}`);
+                badgeEl.classList.remove('hidden');
+                badgeEl.innerHTML = `
+                    <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-amber-400 border-4 border-white text-white flex items-center justify-center shadow-lg text-2xl">
+                        ⭐
+                    </span>
+                `;
+
+                // 隨機正向語音稱讚並再念一次顏色單字
+                const praises = ['Yay! Great job!', 'Awesome!', 'Good job!'];
+                const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+                bearSpeak(`${randomPraise} ${selectedColor.en}!`);
+
+                // 2.6 秒後自動進入下一題
+                state.nextTimer = setTimeout(() => {
+                    nextQuestion();
+                }, 2600);
+
+            } else {
+                // ==========================================
+                // 點錯了：溫柔不挫敗，引導再試一次
+                // ==========================================
+                playGentleBubble();
+                setBearCurious();
+
+                // 卡片輕輕左右搖晃
+                cardEl.classList.remove('animate-wobble');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-wobble');
+
+                // 溫柔說出所點卡片的顏色，並重新提示題目顏色
+                const targetWord = state.targetColor.en;
+                bearSpeak(`That's ${selectedColor.en}. Try again! Find ${targetWord}!`);
+            }
+        }
+
+        // ==========================================
+        // 7. 明確綁定全域 window 函式，確保內聯 onclick 事件安全呼叫
+        // ==========================================
+        window.startGame = startGame;
+        window.resetGame = resetGame;
+        window.toggleIconHint = toggleIconHint;
+        window.repeatPrompt = repeatPrompt;
+    </script>
+</body>
+</html>
